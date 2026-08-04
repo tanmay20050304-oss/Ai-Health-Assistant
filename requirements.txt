@@ -1,0 +1,9 @@
+streamlit
+google-generativeai
+pandas
+numpy
+plotly
+matplotlib
+Pillow
+python-dotenv
+requests
