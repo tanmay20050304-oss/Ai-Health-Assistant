@@ -45,12 +45,13 @@ AI-Health-Assistant-v1.0/
 
 ## ⚙️ Installation
 
-### 1. Clone the repository
+### 1. the repository
 
 ```bash
-git clone https://github.com/SupriyaMalakar007/AI-Health-Assistant-v1.0.git
+git https://github.com/tanmay20050304-oss
 cd AI-Health-Assistant-v1.0
 ```
+
 
 ### 2. Create a virtual environment
 
@@ -137,10 +138,9 @@ If you are experiencing a medical emergency, contact your local emergency servic
 Initial public version of the project.
 
 ## 👨‍💻 Author
+   **Tanmay Paul**
 
-**Supriya Malakar**
-
-GitHub: [@SupriyaMalakar007](https://github.com/SupriyaMalakar007)
+GitHub: [@tanmay20050304-oss](https://github.com/tanmay20050304-oss)
 
 ## 📄 License
 

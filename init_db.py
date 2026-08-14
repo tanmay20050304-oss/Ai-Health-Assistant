@@ -1,6 +1,11 @@
 import sqlite3
+from config.settings import DATABASE_PATH
+import os
 
-conn = sqlite3.connect("health_assistant.db")
+# Ensure parent directory exists
+os.makedirs(os.path.dirname(str(DATABASE_PATH)), exist_ok=True)
+
+conn = sqlite3.connect(DATABASE_PATH)
 cursor = conn.cursor()
 
 # USERS TABLE
@@ -34,4 +39,4 @@ CREATE TABLE IF NOT EXISTS chat_history (
 conn.commit()
 conn.close()
 
-print("Database initialized successfully")
+print(f"Database initialized successfully: {DATABASE_PATH}")

@@ -1,14 +1,12 @@
-import sqlite3
-
-DB_PATH = "health_assistant.db"
-
-
-def get_conn():
-    return sqlite3.connect(DB_PATH)
+from database.db import get_connection
 
 
 def register_user(username, password):
-    conn = get_conn()
+    conn = get_connection()
+
+    if conn is None:
+        return False
+
     cursor = conn.cursor()
 
     try:
@@ -18,14 +16,18 @@ def register_user(username, password):
         )
         conn.commit()
         return True
-    except:
+    except Exception:
         return False
     finally:
         conn.close()
 
 
 def login_user(username, password):
-    conn = get_conn()
+    conn = get_connection()
+
+    if conn is None:
+        return None
+
     cursor = conn.cursor()
 
     cursor.execute(
