@@ -3,7 +3,7 @@
 Database Models
 =========================================
 
-Author: Soumyadip
+Author: Tanmay Paul
 Project: AI Health Assistant
 
 Creates:
@@ -19,8 +19,14 @@ Creates:
 import sys
 from pathlib import Path
 
+# =========================================
+# PROJECT ROOT
+# =========================================
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
-sys.path.append(str(ROOT_DIR))
+
+if str(ROOT_DIR) not in sys.path:
+    sys.path.append(str(ROOT_DIR))
 
 from database.db import get_connection
 
@@ -34,15 +40,19 @@ CREATE TABLE IF NOT EXISTS users (
 
     id INTEGER PRIMARY KEY AUTOINCREMENT,
 
-    name TEXT NOT NULL,
+    username TEXT UNIQUE NOT NULL,
 
-    age INTEGER NOT NULL,
+    password TEXT NOT NULL,
 
-    gender TEXT NOT NULL,
+    name TEXT,
 
-    height REAL NOT NULL,
+    age INTEGER,
 
-    weight REAL NOT NULL,
+    gender TEXT,
+
+    height REAL,
+
+    weight REAL,
 
     blood_group TEXT,
 
@@ -154,27 +164,39 @@ def create_tables():
 
         connection = get_connection()
 
+        if connection is None:
+            print("❌ Database connection failed.")
+            return False
+
         cursor = connection.cursor()
 
+        # Create users table
         cursor.execute(CREATE_USERS_TABLE)
 
+        # Create BMI table
         cursor.execute(CREATE_BMI_TABLE)
 
+        # Create chat history table
         cursor.execute(CREATE_CHAT_HISTORY_TABLE)
 
+        # Create reports table
         cursor.execute(CREATE_REPORTS_TABLE)
 
+        # Create medicine reminder table
         cursor.execute(CREATE_MEDICINE_REMINDER_TABLE)
 
+        # Save changes
         connection.commit()
 
         print("✅ Database tables created successfully.")
 
+        return True
+
     except Exception as error:
 
-        print(
-            f"❌ Error creating tables: {error}"
-        )
+        print(f"❌ Error creating tables: {error}")
+
+        return False
 
     finally:
 
@@ -194,13 +216,18 @@ def show_tables():
 
         connection = get_connection()
 
+        if connection is None:
+            print("❌ Database connection failed.")
+            return
+
         cursor = connection.cursor()
 
         cursor.execute(
             """
             SELECT name
             FROM sqlite_master
-            WHERE type='table';
+            WHERE type='table'
+            ORDER BY name;
             """
         )
 
@@ -208,17 +235,70 @@ def show_tables():
 
         print("\n📋 Available Tables:\n")
 
+        if not tables:
+            print("No tables found.")
+            return
+
         for table in tables:
 
             try:
-                print(table["name"])
-            except:
-                print(table[0])
+                print(f"✅ {table['name']}")
+
+            except Exception:
+                print(f"✅ {table[0]}")
+
+    except Exception as error:
+
+        print(f"❌ Error fetching tables: {error}")
+
+    finally:
+
+        if connection:
+            connection.close()
+
+
+# =========================================
+# SHOW USERS COLUMNS
+# =========================================
+
+def show_users_columns():
+
+    connection = None
+
+    try:
+
+        connection = get_connection()
+
+        if connection is None:
+            print("❌ Database connection failed.")
+            return
+
+        cursor = connection.cursor()
+
+        cursor.execute("PRAGMA table_info(users)")
+
+        columns = cursor.fetchall()
+
+        print("\n👤 Users Table Columns:\n")
+
+        for column in columns:
+
+            try:
+                print(
+                    f"✅ {column['name']} "
+                    f"({column['type']})"
+                )
+
+            except Exception:
+                print(
+                    f"✅ {column[1]} "
+                    f"({column[2]})"
+                )
 
     except Exception as error:
 
         print(
-            f"❌ Error fetching tables: {error}"
+            f"❌ Error checking users table: {error}"
         )
 
     finally:
@@ -233,6 +313,19 @@ def show_tables():
 
 if __name__ == "__main__":
 
+    print("\n=========================================")
+    print("AI HEALTH ASSISTANT DATABASE")
+    print("=========================================\n")
+
+    # Create all tables
     create_tables()
 
+    # Show available tables
     show_tables()
+
+    # Show users table structure
+    show_users_columns()
+
+    print("\n=========================================")
+    print("Database initialization completed.")
+    print("=========================================\n")
